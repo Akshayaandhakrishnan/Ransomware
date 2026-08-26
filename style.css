@@ -8,14 +8,22 @@ body {
   font-family: "Segoe UI", sans-serif;
   background: #0d1117;
   color: #e6edf3;
+  animation: fadeIn 0.6s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* NAVBAR */
 .navbar {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   padding: 15px 50px;
   background: #105ba7;
+  flex-wrap: wrap;
 }
 
 .logo {
@@ -28,16 +36,25 @@ body {
   margin-left: 20px;
   text-decoration: none;
   color: #eff3f6;
+  transition: color 0.3s ease, transform 0.2s ease;
+  display: inline-block;
 }
 
 .navbar a:hover {
   color: #ffffff;
+  transform: translateY(-2px);
 }
 
 /* HERO */
 .hero {
   padding: 80px 50px;
   text-align: center;
+  animation: slideUp 0.7s ease-out;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .hero h1 {
@@ -76,6 +93,13 @@ body {
   background: #161b22;
   padding: 20px;
   border-radius: 8px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: fadeIn 0.8s ease-in;
+}
+
+.box:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 8px 20px rgba(88, 166, 255, 0.25);
 }
 
 .box h3 {
@@ -110,6 +134,13 @@ input[type="file"] {
   margin-right: 10px;
   background: #0d1117;
   color: white;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  transition: border-color 0.3s ease;
+}
+
+input[type="file"]:hover {
+  border-color: #58a6ff;
 }
 
 button {
@@ -123,12 +154,16 @@ button {
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.3s;
+  transition: background 0.3s ease, transform 0.15s ease;
 }
-
 
 button:hover {
   background: #080252;
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: scale(0.97);
 }
 
 /* FOOTER */
@@ -138,15 +173,17 @@ footer {
   padding: 15px;
   color: #8b949e;
 }
-body {
+
+/* RESULT PAGE */
+body.result-page {
   margin: 0;
   font-family: "Inter", sans-serif;
   background: linear-gradient(135deg, #0f172a, #1e293b);
-  
   display: flex;
-  justify-content: center;   /* horizontal center */
-  align-items: center;       /* vertical center */
-  min-height: 100vh;         /* full screen height */
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
 }
 
 .wrapper {
@@ -155,18 +192,25 @@ body {
   justify-content: center;
   align-items: center;
 }
+
 .container {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(12px);
   padding: 40px;
   border-radius: 16px;
   width: 600px;
+  max-width: 100%;
   text-align: center;
   border: 1px solid rgba(255,255,255,0.2);
   box-shadow: 0px 10px 35px rgba(0,0,0,0.4);
   box-sizing: border-box;
+  animation: popIn 0.5s ease-out;
 }
 
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
 
 .result {
   background: rgba(255,255,255,0.05);
@@ -177,6 +221,22 @@ body {
 
 .safe h2 {
   color: #4cd137;
+  animation: pulseSafe 1.5s ease-in-out infinite;
+}
+
+.threat h2 {
+  color: #ff4d4d;
+  animation: pulseThreat 1s ease-in-out infinite;
+}
+
+@keyframes pulseSafe {
+  0%, 100% { text-shadow: 0 0 5px #4cd137; }
+  50% { text-shadow: 0 0 20px #4cd137; }
+}
+
+@keyframes pulseThreat {
+  0%, 100% { text-shadow: 0 0 5px #ff4d4d; }
+  50% { text-shadow: 0 0 20px #ff4d4d; }
 }
 
 .details {
@@ -191,6 +251,13 @@ body {
   color: white;
   text-decoration: none;
   border-radius: 8px;
+  display: inline-block;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.btn:hover {
+  background: #0f6fd1;
+  transform: translateY(-2px);
 }
 
 ul {
@@ -200,4 +267,76 @@ ul {
 
 li {
   margin: 8px 0;
+  animation: fadeIn 0.6s ease-in;
+}
+
+/* ================= MOBILE RESPONSIVE ================= */
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 15px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .navbar a {
+    margin-left: 0;
+    margin-right: 15px;
+  }
+
+  .hero {
+    padding: 50px 20px;
+  }
+
+  .hero h1 {
+    font-size: 26px;
+  }
+
+  .section {
+    padding: 40px 20px;
+  }
+
+  .container {
+    width: 90%;
+    padding: 25px;
+  }
+
+  .details {
+    width: 90%;
+  }
+
+  input[type="file"] {
+    width: 100%;
+    margin-right: 0;
+    margin-bottom: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero h1 {
+    font-size: 22px;
+  }
+
+  .hero p {
+    font-size: 14px;
+  }
+
+  .box {
+    padding: 15px;
+  }
+
+  .container {
+    padding: 20px;
+  }
+
+  button {
+    font-size: 14px;
+    padding: 12px;
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+  }
 }
