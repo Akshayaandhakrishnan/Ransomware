@@ -1,36 +1,72 @@
-
-const { exec } = require("child_process");
-const path = require("path");
 const fs = require("fs");
+const path = require("path");
 
-// ✅ Paths
-const yaraPath = "C:\\Users\\aksha\\OneDrive\\Documents\\yara-projects\\yara-4.5.5-2368-win32\\yara64.exe";
-const rulePath = path.join(__dirname, "rules", "ransomware_rule.yar");
-const sampleDir = path.join(__dirname, "samples");
+let rules = null;
 
-// 🔍 Scan each file in the samples folder
-const files = fs.readdirSync(sampleDir);
+async function initializeYara() {
+  if (rules) return;
 
-console.log("🔍 Scanning started...");
+  const yara = await import("@virustotal/yara-x");
 
-files.forEach((file) => {
-  const filePath = path.join(sampleDir, file);
-  console.log(`\n📄 Checking file: ${file}`);
+  // Load YARA-X WASM manually for Node.js
+  const packageRoot = path.dirname(
+    require.resolve("@virustotal/yara-x/package.json")
+  );
 
-  // Run YARA via command line
-  const cmd = `"${yaraPath}" "${rulePath}" "${filePath}"`;
+  const wasmPath = path.join(
+    packageRoot,
+    "pkg",
+    "yara_x_js_bg.wasm"
+  );
 
-  exec(cmd, (error, stdout, stderr) => {
-    if (error) {
-      console.log("❌ Error scanning file:", error.message);
-      return;
-    }
+  const wasmBytes = fs.readFileSync(wasmPath);
 
-    if (stdout.trim()) {
-      console.log("⚠️  ALERT! Suspicious ransomware patterns found!");
-      console.log(stdout.trim());
-    } else {
-      console.log("✅ Safe file — no ransomware detected.");
-    }
+  yara.initSync({
+    module: wasmBytes
   });
-});
+
+  const compiler = new yara.Compiler();
+
+  const rulePath = path.join(
+    __dirname,
+    "ransomeware-demo",
+    "rules",
+    "ransomware_rule.yar"
+  );
+
+  const ruleSource = fs.readFileSync(rulePath, "utf8");
+
+  compiler.addSource(ruleSource);
+
+  if (compiler.errors.length > 0) {
+    throw new Error(
+      compiler.errors.map((e) => e.message || String(e)).join("\n")
+    );
+  }
+
+  rules = compiler.build();
+
+  compiler.free();
+}
+
+async function scanFile(filePath) {
+  await initializeYara();
+
+  const fileBuffer = fs.readFileSync(filePath);
+
+  const result = rules.scan(new Uint8Array(fileBuffer));
+
+  return {
+    detected: result.valid && result.matches.length > 0,
+
+    matches: result.matches.map((match) => ({
+      rule: match.identifier,
+      namespace: match.namespace,
+      metadata: match.metadata
+    }))
+  };
+}
+
+module.exports = {
+  scanFile
+};

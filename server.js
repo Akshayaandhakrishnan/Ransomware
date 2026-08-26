@@ -1,40 +1,63 @@
 const express = require("express");
 const multer = require("multer");
-const { exec } = require("child_process");
 const path = require("path");
+const { scanFile } = require("./detectRansom");
 
 const app = express();
-app.use(express.static("public"));
 
-// Upload folder
-const upload = multer({ dest: "uploads/" });
+// Temporary upload storage
+const upload = multer({
+  dest: "/tmp/"
+});
 
-// YARA paths
-const yaraPath = "C:\\Users\\aksha\\OneDrive\\Documents\\yara-projects\\yara-4.5.5-2368-win64\\yara64.exe";
-const rulePath = path.join(__dirname, "rules", "ransomware_rule.yar");
+// Serve frontend files
+app.use(express.static(__dirname));
 
 // Home page
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
-// Upload & Scan
-app.post("/scan", upload.single("file"), (req, res) => {
-  const filePath = req.file.path;
-
-  const cmd = `"${yaraPath}" "${rulePath}" "${filePath}"`;
-
-  exec(cmd, (error, stdout, stderr) => {
-    if (stdout.trim()) {
-      res.redirect(`/result.html?file=${req.file.originalname}&time=2.4`);
-
-    } else {
-      res.redirect(`/result.html?status=safe&file=${req.file.originalname}`);
+// Upload and scan
+app.post("/scan", upload.single("file"), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        error: "No file uploaded"
+      });
     }
-  });
+
+    console.log("Scanning:", req.file.originalname);
+
+    const result = await scanFile(req.file.path);
+
+    console.log("Scan result:", result);
+
+    const fileName = encodeURIComponent(req.file.originalname);
+
+    if (result.detected) {
+      const rules = encodeURIComponent(
+        result.matches.map((m) => m.rule).join(", ")
+      );
+
+      return res.redirect(
+        `/result.html?status=threat&file=${fileName}&rules=${rules}`
+      );
+    }
+
+    return res.redirect(
+      `/result.html?status=safe&file=${fileName}`
+    );
+
+  } catch (error) {
+    console.error("Scan error:", error);
+
+    return res.status(500).json({
+      error: "Scanning failed",
+      details: error.message
+    });
+  }
 });
 
-// Start server
-app.listen(3000, () => {
-  console.log("Server running on http://localhost:3000");
-});
+// IMPORTANT: Vercel uses the exported app
+module.exports = app;
