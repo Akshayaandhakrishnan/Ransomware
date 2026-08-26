@@ -7,7 +7,9 @@
       "config": {
         "includeFiles": [
           "ransomeware-demo/rules/**",
-          "node_modules/@virustotal/yara-x/pkg/**"
+          "node_modules/@virustotal/yara-x/pkg/**",
+          "*.html",
+          "style.css"
         ]
       }
     }
